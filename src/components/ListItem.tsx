@@ -5,6 +5,7 @@ import { UI_LABELS } from '../../shared/constants/uiMessages'
 import { cn } from '../../shared/lib/utils'
 
 type ListItemProps = React.HTMLAttributes<HTMLDivElement> & {
+  action?: ReactNode
   children: ReactNode
   className?: string
   detailLabel?: string
@@ -14,6 +15,7 @@ type ListItemProps = React.HTMLAttributes<HTMLDivElement> & {
 }
 
 export const ListItem = ({
+  action,
   children,
   className,
   detailLabel = UI_LABELS.ACTIONS.DETAIL,
@@ -25,32 +27,36 @@ export const ListItem = ({
   return (
     <div
       className={cn(
-        'w-full px-2 py-0.5 text-slate-700 bg-slate-200 border border-slate-300 hover:bg-indigo-200 flex justify-between items-center',
+        'relative w-full px-2 py-0.5 text-slate-700 bg-slate-200 border border-slate-300 hover:bg-indigo-200 flex justify-between items-center gap-2',
         className,
       )}
       {...props}
     >
       {openHref ? (
-        <a
-          className="text-shadow-xs text-indigo-400 hover:font-semibold hover:underline text-left"
-          href={openHref}
-          onClick={(e) => e.stopPropagation()}
-          rel="noreferrer"
-          target="_blank"
+        <>
+          <a
+            className="relative z-10 text-shadow-xs text-indigo-400 hover:font-semibold hover:underline text-left"
+            href={openHref}
+            rel="noreferrer"
+            target="_blank"
+          >
+            {children}
+          </a>
+          <Link className="absolute inset-0" params={{ id }} to={to}>
+            <span className="sr-only">{detailLabel}</span>
+          </Link>
+        </>
+      ) : (
+        <Link
+          className="flex-1 text-left after:absolute after:inset-0"
+          params={{ id }}
+          to={to}
         >
           {children}
-        </a>
-      ) : (
-        <>{children}</>
+        </Link>
       )}
 
-      <Link
-        className="text-shadow-xs text-indigo-400 hover:text-indigo-800 hover:underline hover:font-bold ml-2"
-        params={{ id }}
-        to={to}
-      >
-        {detailLabel}
-      </Link>
+      {action && <div className="relative z-10">{action}</div>}
     </div>
   )
 }

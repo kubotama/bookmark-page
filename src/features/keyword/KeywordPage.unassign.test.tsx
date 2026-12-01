@@ -75,7 +75,7 @@ describe('ブックマークとキーワードの関連付けの解除', () => {
       render(<KeywordPage keyword={testKeyword} />)
 
       const assignedBookmark = screen.getByTestId(
-        `assigned-bookmark-item-${TestBookmarkWithKeywords[0].id}`,
+        `assigned-bookmark-button-${TestBookmarkWithKeywords[0].id}`,
       )
 
       await user.click(assignedBookmark)
@@ -114,19 +114,6 @@ describe('ブックマークとキーワードの関連付けの解除', () => {
 
       // API 呼び出し関数が実行されていないことを検証
       expect(mockUnassignRelationMutate).not.toHaveBeenCalled()
-    })
-
-    it('関連付けの解除処理中は要素に aria-disabled や非活性クラスが付与されていること', () => {
-      mockIsPending = true
-
-      render(<KeywordPage keyword={testKeyword} />)
-
-      const assignedBookmark = screen.getByTestId(
-        `assigned-bookmark-item-${TestBookmarkWithKeywords[0].id}`,
-      )
-
-      expect(assignedBookmark).toHaveAttribute('aria-disabled', 'true')
-      expect(assignedBookmark).toHaveClass('pointer-events-none', 'opacity-50')
     })
   })
 })

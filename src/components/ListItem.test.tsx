@@ -39,7 +39,7 @@ describe('ListItem', () => {
 
     await expectText({
       link: `/bookmark/${TestBookmarks[0].id}`,
-      text: UI_LABELS.ACTIONS.DETAIL,
+      text: TestBookmarks[0].title,
     })
   })
 

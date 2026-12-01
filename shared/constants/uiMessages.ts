@@ -31,6 +31,8 @@ export const UI_LABELS = {
     ADD_KEYWORD: '登録',
     KEYWORD_REGISTERED: '登録済',
     DETAIL: '詳細',
+    ASSIGN: '追加',
+    UNASSIGN: '解除',
   },
   FIELDS: {
     TITLE: 'タイトル',
