@@ -141,23 +141,25 @@ export const KeywordPage = ({ keyword }: KeywordPageProps) => {
         <div className="flex flex-col items-start border-2 min-h-2 rounded transition border-slate-500">
           {assignedBookmarks.map((b) => (
             <ListItem
-              aria-disabled={isUnassignRelationPending}
-              className={
-                isUnassignRelationPending
-                  ? 'pointer-events-none opacity-50'
-                  : 'cursor-pointer'
+              action={
+                <Button
+                  className="px-2 py-0.5 text-sm"
+                  data-testid={`assigned-bookmark-button-${b.id}`}
+                  disabled={isUnassignRelationPending}
+                  onClick={() =>
+                    unassignRelation({
+                      bookmark_id: b.id,
+                      keyword_id: keyword.id,
+                    })
+                  }
+                  type="button"
+                >
+                  {UI_LABELS.ACTIONS.UNASSIGN}
+                </Button>
               }
               data-testid={`assigned-bookmark-item-${b.id}`}
               id={b.id}
               key={b.id}
-              onClick={() => {
-                if (!isUnassignRelationPending) {
-                  unassignRelation({
-                    bookmark_id: b.id,
-                    keyword_id: keyword.id,
-                  })
-                }
-              }}
               openHref={b.url}
               to={`/bookmark/${b.id}`}
             >
@@ -172,20 +174,25 @@ export const KeywordPage = ({ keyword }: KeywordPageProps) => {
         <div className="flex flex-col items-start min-h-2 border-2 border-slate-500 rounded transition">
           {unassignedBookmarks.map((b) => (
             <ListItem
-              aria-disabled={isAssignRelationPending}
-              className={
-                isAssignRelationPending
-                  ? 'pointer-events-none opacity-50'
-                  : 'cursor-pointer'
+              action={
+                <Button
+                  className="px-2 py-0.5 text-sm"
+                  data-testid={`unassigned-bookmark-button-${b.id}`}
+                  disabled={isAssignRelationPending}
+                  onClick={() =>
+                    assignRelation({
+                      bookmark_id: b.id,
+                      keyword_id: keyword.id,
+                    })
+                  }
+                  type="button"
+                >
+                  {UI_LABELS.ACTIONS.ASSIGN}
+                </Button>
               }
               data-testid={`unassigned-bookmark-item-${b.id}`}
               id={b.id}
               key={b.id}
-              onClick={() => {
-                if (!isAssignRelationPending) {
-                  assignRelation({ bookmark_id: b.id, keyword_id: keyword.id })
-                }
-              }}
               openHref={b.url}
               to={`/bookmark/${b.id}`}
             >

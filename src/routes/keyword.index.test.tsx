@@ -106,9 +106,9 @@ describe('Keyword List Page', () => {
 
       // その行の中にある「詳細」リンクを取得して検証
       const link = within(row).getByRole('link', {
-        name: UI_LABELS.ACTIONS.DETAIL,
+        name: keyword.name,
       })
-      expect(link).toHaveTextContent(UI_LABELS.ACTIONS.DETAIL)
+      expect(link).toHaveTextContent(keyword.name)
       expect(link).toHaveAttribute('href', `/keyword/${keyword.id}`)
     })
   })
