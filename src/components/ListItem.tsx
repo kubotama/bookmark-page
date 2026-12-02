@@ -27,7 +27,7 @@ export const ListItem = ({
   return (
     <div
       className={cn(
-        'relative w-full px-2 py-0.5 text-slate-700 bg-slate-200 border border-slate-300 hover:bg-indigo-200 flex justify-between items-center gap-2',
+        'relative w-full min-h-8 px-2 py-0.5 text-slate-700 bg-slate-200 border border-slate-300 hover:bg-indigo-200 flex justify-between items-center gap-2',
         className,
       )}
       {...props}
