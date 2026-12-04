@@ -9,6 +9,8 @@ export const API_PATH = {
   UPDATE_KEYWORD: '/keywords/:id',
   ASSIGN_KEYWORD: '/bookmarks/:bookmark_id/keywords',
   UNASSIGN_RELATION: '/bookmarks/:bookmark_id/keywords/:keyword_id',
+  REORDER_BOOKMARKS: '/bookmarks/order',
+  REORDER_KEYWORDS: '/keywords/order',
 } as const
 
 // フォールバック用のデフォルトURL（未設定時の挙動対策）

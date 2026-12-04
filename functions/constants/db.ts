@@ -1,7 +1,7 @@
 export const BOOKMARKS = {
   DELETE: 'DELETE FROM bookmarks WHERE id = ?',
   INSERT:
-    'INSERT INTO bookmarks (id, title, url) VALUES (?, ?, ?) RETURNING id, title, url',
+    'INSERT INTO bookmarks (id, title, url, position) VALUES (?, ?, ?, (SELECT COALESCE(MIN(position) - 1, 0) FROM bookmarks)) RETURNING id, title, url',
   SELECT_ALL_WITH_KEYWORDS: `SELECT
       b.id,
       b.title,
@@ -17,15 +17,18 @@ export const BOOKMARKS = {
     LEFT JOIN bookmarks_keywords bk ON b.id = bk.bookmark_id
     LEFT JOIN keywords k ON bk.keyword_id = k.id
     GROUP BY b.id
-    ORDER BY b.created_at DESC;`,
+    ORDER BY b.position ASC, b.created_at DESC;`,
   SELECT_ID: 'SELECT id FROM bookmarks WHERE id = ?',
+  SELECT_POSITIONS: 'SELECT id, position FROM bookmarks',
   UPDATE:
     'UPDATE bookmarks SET title = ?, url = ? WHERE id = ? RETURNING id, title, url',
+  UPDATE_POSITION: 'UPDATE bookmarks SET position = ? WHERE id = ?',
 } as const
 
 export const KEYWORDS = {
   DELETE: 'DELETE FROM keywords WHERE id = ?',
-  INSERT: 'INSERT INTO keywords (id, name) VALUES (?, ?) RETURNING id, name',
+  INSERT:
+    'INSERT INTO keywords (id, name, position) VALUES (?, ?, (SELECT COALESCE(MIN(position) - 1, 0) FROM keywords)) RETURNING id, name',
   SELECT_ALL_WITH_BOOKMARKS: `SELECT
       k.id,
       k.name,
@@ -36,9 +39,11 @@ export const KEYWORDS = {
     FROM keywords k
     LEFT JOIN bookmarks_keywords bk ON k.id = bk.keyword_id
     GROUP BY k.id
-    ORDER BY k.created_at DESC;`,
+    ORDER BY k.position ASC, k.created_at DESC;`,
   SELECT_ID: 'SELECT id FROM keywords WHERE id = ?',
+  SELECT_POSITIONS: 'SELECT id, position FROM keywords',
   UPDATE: 'UPDATE keywords SET name = ? WHERE id = ? RETURNING id, name',
+  UPDATE_POSITION: 'UPDATE keywords SET position = ? WHERE id = ?',
 } as const
 
 export const BOOKMARKS_KEYWORDS = {
