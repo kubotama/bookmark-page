@@ -90,6 +90,8 @@ export const UI_MESSAGES = {
     DUPLICATE_BKRELATION:
       'このブックマークとキーワードは既に関連付けられています。',
     NOT_FOUND_KEYWORD: '指定されたキーワードが見つかりません。',
+    REORDER_MISMATCH:
+      '一覧が更新されています。画面を更新して、もう一度並び替えてください',
   },
   OTHER: {
     UNEXPECTED_ERROR: '予期せぬエラーが発生しました。',

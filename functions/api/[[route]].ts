@@ -16,6 +16,7 @@ import {
   KEYWORDS,
 } from '../constants/db'
 import { LOG_MESSAGE } from '../constants/logMessage'
+import { reorderRows } from '../lib/reorder'
 import {
   Bookmark,
   BookmarkIdParamSchema,
@@ -31,6 +32,7 @@ import {
   KeywordWithBookmarkIdsSchema,
   UpdateKeywordSchema,
 } from '../schemas/keyword'
+import { ReorderSchema } from '../schemas/order'
 import {
   AssignKeywordSchema,
   AssignParamSchema,
@@ -493,6 +495,72 @@ const routes = app
           } as const,
           201,
         )
+      } catch (error) {
+        return handleDbError(error, c)
+      }
+    },
+  )
+  .put(
+    API_PATH.REORDER_BOOKMARKS,
+    zValidator('json', ReorderSchema, (result, c) => {
+      return !result.success
+        ? c.json({ error: result.error.issues[0].message, success: false }, 400)
+        : undefined
+    }),
+    async (c) => {
+      const { ids } = c.req.valid('json')
+
+      try {
+        const db = c.env.BOOKMARK_PAGE_DB
+        if (!db) {
+          throw new Error(ERROR_MESSAGE.DB_BINDING_ERROR(DATABASE_NAME))
+        }
+
+        const isReordered = await reorderRows(db, BOOKMARKS, ids)
+        if (!isReordered) {
+          return c.json(
+            {
+              error: UI_MESSAGES.API.REORDER_MISMATCH,
+              success: false,
+            } as const,
+            409,
+          )
+        }
+
+        return c.body(null, 204)
+      } catch (error) {
+        return handleDbError(error, c)
+      }
+    },
+  )
+  .put(
+    API_PATH.REORDER_KEYWORDS,
+    zValidator('json', ReorderSchema, (result, c) => {
+      return !result.success
+        ? c.json({ error: result.error.issues[0].message, success: false }, 400)
+        : undefined
+    }),
+    async (c) => {
+      const { ids } = c.req.valid('json')
+
+      try {
+        const db = c.env.BOOKMARK_PAGE_DB
+        if (!db) {
+          throw new Error(ERROR_MESSAGE.DB_BINDING_ERROR(DATABASE_NAME))
+        }
+
+        const isReordered = await reorderRows(db, KEYWORDS, ids)
+        if (!isReordered) {
+          return c.json(
+            {
+              error: UI_MESSAGES.API.REORDER_MISMATCH,
+              success: false,
+            } as const,
+            409,
+          )
+        }
+
+        return c.body(null, 204)
       } catch (error) {
         return handleDbError(error, c)
       }
