@@ -2,7 +2,10 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import { UI_LABELS } from '../../shared/constants/uiMessages'
 import { ListItem } from '../components/ListItem'
+import { ReorderButtons } from '../components/ReorderButtons'
 import { useBookmarks } from '../features/bookmark/useBookmarks'
+import { useReorderBookmarks } from '../features/bookmark/useReorderBookmarks'
+import { moveItem } from '../lib/order'
 
 export const Route = createFileRoute('/bookmark/')({
   component: RouteComponent,
@@ -10,9 +13,16 @@ export const Route = createFileRoute('/bookmark/')({
 
 function RouteComponent() {
   const { data: resJson, error, isLoading } = useBookmarks() // 💡 呼ぶだけ
+  const { isPending, mutate: reorderBookmarks } = useReorderBookmarks()
 
   // 💡 早期リターンを廃止し、データを安全に抽出するためのフォールバック
   const bookmarks = resJson?.data ?? []
+  const ids = bookmarks.map((bookmark) => bookmark.id)
+
+  // 💡 今の並びの index 番目を1つ動かした並びを作り、サーバーへ送る
+  const handleMove = (index: number, offset: -1 | 1) => {
+    reorderBookmarks(moveItem(ids, index, offset))
+  }
 
   // 💡 常に同じ構造のJSXを最後まで返し、中身だけを三項演算子等で出し分ける
   return (
@@ -30,8 +40,17 @@ function RouteComponent() {
         /* 4. 通常のデータ一覧表示 */
         <div className="w-full transition">
           <div className="flex flex-col items-start">
-            {bookmarks.map((bookmark) => (
+            {bookmarks.map((bookmark, index) => (
               <ListItem
+                action={
+                  <ReorderButtons
+                    disabled={isPending}
+                    isFirst={index === 0}
+                    isLast={index === bookmarks.length - 1}
+                    label={bookmark.title}
+                    onMove={(offset) => handleMove(index, offset)}
+                  />
+                }
                 id={bookmark.id}
                 key={bookmark.id}
                 openHref={bookmark.url}
