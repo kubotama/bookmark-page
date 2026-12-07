@@ -15,6 +15,8 @@ export const ERROR_MESSAGE = {
   FAILED_DELETE_KEYWORD: 'キーワードの削除に失敗しました',
   FAILED_ASSIGN_RELATION: 'ブックマークとキーワードの関連付けに失敗しました',
   FAILED_UNASSIGN_RELATION: 'ブックマークとキーワードの関連解除に失敗しました',
+  FAILED_REORDER_BOOKMARK: 'ブックマークの並び替えに失敗しました',
+  FAILED_REORDER_KEYWORD: 'キーワードの並び替えに失敗しました',
 } as const
 
 export const UI_LABELS = {
@@ -33,6 +35,8 @@ export const UI_LABELS = {
     DETAIL: '詳細',
     ASSIGN: '追加',
     UNASSIGN: '解除',
+    MOVE_UP: '上へ',
+    MOVE_DOWN: '下へ',
   },
   FIELDS: {
     TITLE: 'タイトル',

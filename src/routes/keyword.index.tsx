@@ -2,7 +2,10 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import { UI_LABELS } from '../../shared/constants/uiMessages'
 import { ListItem } from '../components/ListItem'
+import { ReorderButtons } from '../components/ReorderButtons'
 import { useKeywords } from '../features/keyword/useKeywords'
+import { useReorderKeywords } from '../features/keyword/useReorderKeywords'
+import { moveItem } from '../lib/order'
 
 export const Route = createFileRoute('/keyword/')({
   component: RouteComponent,
@@ -10,8 +13,15 @@ export const Route = createFileRoute('/keyword/')({
 
 function RouteComponent() {
   const { data: resJson, error, isLoading } = useKeywords() // 💡 呼ぶだけ
+  const { isPending, mutate: reorderKeywords } = useReorderKeywords()
 
   const keywords = resJson?.data ?? []
+  const ids = keywords.map((keyword) => keyword.id)
+
+  // 💡 今の並びの index 番目を1つ動かした並びを作り、サーバーへ送る
+  const handleMove = (index: number, offset: -1 | 1) => {
+    reorderKeywords(moveItem(ids, index, offset))
+  }
 
   return (
     <div>
@@ -28,8 +38,17 @@ function RouteComponent() {
         /* 4. 通常のデータ一覧表示 */
         <div className="w-full transition">
           <div className="flex flex-col items-start">
-            {keywords.map((keyword) => (
+            {keywords.map((keyword, index) => (
               <ListItem
+                action={
+                  <ReorderButtons
+                    disabled={isPending}
+                    isFirst={index === 0}
+                    isLast={index === keywords.length - 1}
+                    label={keyword.name}
+                    onMove={(offset) => handleMove(index, offset)}
+                  />
+                }
                 id={keyword.id}
                 key={keyword.id}
                 to={`/keyword/${keyword.id}`}

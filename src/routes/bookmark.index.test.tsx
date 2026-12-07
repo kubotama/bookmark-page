@@ -4,13 +4,14 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
-import { act, render } from '@testing-library/react'
-import { beforeEach, describe, it, vi } from 'vitest'
+import { act, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { TestBookmarkWithKeywords } from '../../functions/test/fixtures'
 import { ERROR_MESSAGE, UI_LABELS } from '../../shared/constants/uiMessages'
 import { routeTree } from '../routeTree.gen'
-import { expectText, TextTestType } from '../test/test-utils'
+import { clickButton, expectText, TextTestType } from '../test/test-utils'
 
 window.scrollTo = vi.fn()
 
@@ -52,9 +53,20 @@ vi.mock('../features/bookmark/useBookmarks', () => ({
   useBookmarks: () => mockUseBookmarks(),
 }))
 
+const mockReorderBookmarks = vi.fn()
+const mockUseReorderBookmarks = vi.fn()
+vi.mock('../features/bookmark/useReorderBookmarks', () => ({
+  useReorderBookmarks: () => mockUseReorderBookmarks(),
+}))
+
 describe('Bookmark Page', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    // 💡 並び替えのフックは、通信中ではない状態を既定にする
+    mockUseReorderBookmarks.mockReturnValue({
+      isPending: false,
+      mutate: mockReorderBookmarks,
+    })
   })
 
   type TestCase = {
@@ -107,5 +119,86 @@ describe('Bookmark Page', () => {
     for (const expected of expectedTexts) {
       await expectText(expected)
     }
+  })
+
+  describe('並び替えボタン', () => {
+    const ids = TestBookmarkWithKeywords.map((bookmark) => bookmark.id)
+    const lastIndex = TestBookmarkWithKeywords.length - 1
+    const label = (index: number, action: string) =>
+      `${TestBookmarkWithKeywords[index].title} ${action}`
+
+    const renderWithBookmarks = async () => {
+      mockUseBookmarks.mockReturnValue({
+        data: { data: TestBookmarkWithKeywords, success: true },
+      })
+      await act(async () => {
+        await renderBookmarkPage()
+      })
+    }
+
+    it('「↑」を押すと、1つ上へ動かした並びで並び替えが呼ばれること', async () => {
+      const user = userEvent.setup()
+      await renderWithBookmarks()
+
+      await clickButton(user, label(1, UI_LABELS.ACTIONS.MOVE_UP))
+
+      expect(mockReorderBookmarks).toHaveBeenCalledWith([
+        ids[1],
+        ids[0],
+        ids[2],
+      ])
+    })
+
+    it('「↓」を押すと、1つ下へ動かした並びで並び替えが呼ばれること', async () => {
+      const user = userEvent.setup()
+      await renderWithBookmarks()
+
+      await clickButton(user, label(1, UI_LABELS.ACTIONS.MOVE_DOWN))
+
+      expect(mockReorderBookmarks).toHaveBeenCalledWith([
+        ids[0],
+        ids[2],
+        ids[1],
+      ])
+    })
+
+    it('先頭の行は「↑」、末尾の行は「↓」が押せないこと', async () => {
+      await renderWithBookmarks()
+
+      expect(
+        await screen.findByRole('button', {
+          name: label(0, UI_LABELS.ACTIONS.MOVE_UP),
+        }),
+      ).toBeDisabled()
+      expect(
+        await screen.findByRole('button', {
+          name: label(lastIndex, UI_LABELS.ACTIONS.MOVE_DOWN),
+        }),
+      ).toBeDisabled()
+      expect(
+        await screen.findByRole('button', {
+          name: label(1, UI_LABELS.ACTIONS.MOVE_UP),
+        }),
+      ).toBeEnabled()
+    })
+
+    it('通信中は、すべてのボタンが押せないこと', async () => {
+      mockUseReorderBookmarks.mockReturnValue({
+        isPending: true,
+        mutate: mockReorderBookmarks,
+      })
+      await renderWithBookmarks()
+
+      expect(
+        await screen.findByRole('button', {
+          name: label(1, UI_LABELS.ACTIONS.MOVE_UP),
+        }),
+      ).toBeDisabled()
+      expect(
+        await screen.findByRole('button', {
+          name: label(1, UI_LABELS.ACTIONS.MOVE_DOWN),
+        }),
+      ).toBeDisabled()
+    })
   })
 })
