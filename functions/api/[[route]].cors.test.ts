@@ -16,16 +16,16 @@ describe('CORS Middleware', () => {
     )
   })
 
-  it('ローカル開発環境のオリジン (http://localhost:5173) を許可すること', async () => {
+  it('ローカル開発環境のオリジン (http://localhost:5300) を許可すること', async () => {
     const res = await app.request('/api/bookmarks', {
       headers: {
         'Access-Control-Request-Method': 'GET',
-        Origin: 'http://localhost:5173',
+        Origin: 'http://localhost:5300',
       },
       method: 'OPTIONS',
     })
     expect(res.headers.get('Access-Control-Allow-Origin')).toBe(
-      'http://localhost:5173',
+      'http://localhost:5300',
     )
   })
 

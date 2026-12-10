@@ -11,7 +11,10 @@ export default defineConfig({
   },
   plugins: [
     tanstackRouter({
-      generatedRouteTree: resolve(import.meta.dirname, './src/routeTree.gen.ts'),
+      generatedRouteTree: resolve(
+        import.meta.dirname,
+        './src/routeTree.gen.ts',
+      ),
       routeFileIgnorePattern: '((\\.|/)(test|spec))|\\.stories\\.',
       // 💡 2. import.meta.dirname（このファイルがある場所）を基準に、絶対パスに変換する
       routesDirectory: resolve(import.meta.dirname, './src/routes'),
@@ -19,6 +22,10 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  preview: {
+    port: 5301,
+    strictPort: true,
+  },
   resolve: {
     alias: {
       '@': resolve(import.meta.dirname, './src'),
@@ -27,11 +34,11 @@ export default defineConfig({
   },
   root: './src', // Reactのソースコードの場所
   server: {
-    port: 5173,
+    port: 5300,
     proxy: {
       '/api': {
         changeOrigin: true,
-        target: 'http://localhost:8788', // Wrangler Pagesのデフォルトポート
+        target: 'http://localhost:5302', // Wrangler Pagesのデフォルトポート
       },
     },
   },
@@ -68,6 +75,8 @@ export default defineConfig({
       'shared/lib/**/*.test.{ts,tsx}',
       'shared/components/**/*.test.{ts,tsx}',
     ],
+
+    pool: 'vmThreads',
 
     root: resolve(import.meta.dirname, '.'),
 

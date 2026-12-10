@@ -11,4 +11,8 @@
       "database_id": "5e9231f1-f3cf-4e51-9adb-22f51b60ebe3",
     },
   ],
+  "dev": {
+    "inspector_port": 5303,
+    "port": 5302,
+  },
 }
