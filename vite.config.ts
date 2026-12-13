@@ -6,6 +6,7 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   build: {
+    chunkSizeWarningLimit: 600, // dnd-kit の導入後に 509 kB。超えたらコード分割を検討する
     emptyOutDir: true,
     outDir: '../dist',
   },
