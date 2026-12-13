@@ -7,9 +7,8 @@ export type PositionRow = {
 
 type ReorderQueries = {
   SELECT_POSITIONS: string
-  UPDATE_POSITION: string
+  UPDATE_POSITIONS: string
 }
-
 /**
  * 💡 今の並び（current）と、望ましい並び（ids）から、更新が必要な行だけを作る純粋な関数。
  * ids は、今ある全件を過不足なく、重複なしで含んでいなければならない。
@@ -49,12 +48,11 @@ export const reorderRows = async (
   }
 
   if (updates.length > 0) {
-    // 💡 batch は、まとめて1つのトランザクションとして実行される
-    await db.batch(
-      updates.map(({ id, position }) =>
-        db.prepare(queries.UPDATE_POSITION).bind(position, id),
-      ),
-    )
+    // 💡 変更する行を JSON の配列として1つの値で渡し、1文の UPDATE で更新する。
+    //    D1 の無料プランは、1回の呼び出しで実行できるクエリが50までのため、
+    //    件数が増えても、実行するクエリが増えないようにしている。
+    const json = JSON.stringify(updates)
+    await db.prepare(queries.UPDATE_POSITIONS).bind(json, json).run()
   }
 
   return true

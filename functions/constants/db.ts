@@ -22,7 +22,13 @@ export const BOOKMARKS = {
   SELECT_POSITIONS: 'SELECT id, position FROM bookmarks',
   UPDATE:
     'UPDATE bookmarks SET title = ?, url = ? WHERE id = ? RETURNING id, title, url',
-  UPDATE_POSITION: 'UPDATE bookmarks SET position = ? WHERE id = ?',
+  UPDATE_POSITIONS: `UPDATE bookmarks
+    SET position = (
+      SELECT json_extract(j.value, '$.position')
+      FROM json_each(?) AS j
+      WHERE json_extract(j.value, '$.id') = bookmarks.id
+    )
+    WHERE id IN (SELECT json_extract(value, '$.id') FROM json_each(?))`,
 } as const
 
 export const KEYWORDS = {
@@ -43,7 +49,13 @@ export const KEYWORDS = {
   SELECT_ID: 'SELECT id FROM keywords WHERE id = ?',
   SELECT_POSITIONS: 'SELECT id, position FROM keywords',
   UPDATE: 'UPDATE keywords SET name = ? WHERE id = ? RETURNING id, name',
-  UPDATE_POSITION: 'UPDATE keywords SET position = ? WHERE id = ?',
+  UPDATE_POSITIONS: `UPDATE keywords
+    SET position = (
+      SELECT json_extract(j.value, '$.position')
+      FROM json_each(?) AS j
+      WHERE json_extract(j.value, '$.id') = keywords.id
+    )
+    WHERE id IN (SELECT json_extract(value, '$.id') FROM json_each(?))`,
 } as const
 
 export const BOOKMARKS_KEYWORDS = {
