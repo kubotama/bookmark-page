@@ -1,5 +1,5 @@
 import { renderHook, waitFor } from '@testing-library/react'
-import { beforeEach, describe, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { TestBookmarks } from '../../../functions/test/fixtures'
 import {
@@ -38,9 +38,10 @@ vi.mock('../../lib/notification', () => ({
 }))
 
 const renderReorderBookmarks = () => {
-  const { mockInvalidateQueries, wrapper } = createTestQueryClient()
+  const { mockInvalidateQueries, queryClient, wrapper } =
+    createTestQueryClient()
   const { result } = renderHook(() => useReorderBookmarks(), { wrapper })
-  return { mockInvalidateQueries, result }
+  return { mockInvalidateQueries, queryClient, result }
 }
 
 describe('useReorderBookmarks', () => {
@@ -138,6 +139,65 @@ describe('useReorderBookmarks', () => {
           result,
         })
       })
+    })
+  })
+
+  describe('楽観的更新', () => {
+    const seed = (
+      queryClient: ReturnType<typeof createTestQueryClient>['queryClient'],
+    ) => {
+      // 💡 テスト用のクライアントは gcTime が 0 のため、キャッシュが消えないようにする
+      queryClient.setQueryDefaults(['bookmarks'], { gcTime: Infinity })
+      const original = { data: TestBookmarks, success: true }
+      queryClient.setQueryData(['bookmarks'], original)
+      return original
+    }
+
+    it('APIの応答を待たずに、キャッシュの並びが先に更新されること', async () => {
+      let resolvePut: (value: unknown) => void = () => {}
+      mockPut.mockReturnValueOnce(
+        new Promise((resolve) => {
+          resolvePut = resolve
+        }),
+      )
+      const { queryClient, result } = renderReorderBookmarks()
+      seed(queryClient)
+
+      result.current.mutate(ids)
+
+      await waitFor(() => {
+        expect(queryClient.getQueryData(['bookmarks'])).toEqual({
+          data: [...TestBookmarks].reverse(),
+          success: true,
+        })
+      })
+      // まだ応答していないので、通信中
+      expect(result.current.isPending).toBe(true)
+
+      resolvePut({ ok: true, status: 204 })
+      await waitFor(() => {
+        expect(result.current.isSuccess).toBe(true)
+      })
+    })
+
+    it('失敗したときは、キャッシュの並びが元に戻ること', async () => {
+      mockPut.mockResolvedValueOnce({
+        json: async () => ({
+          error: UI_MESSAGES.API.REORDER_MISMATCH,
+          success: false,
+        }),
+        ok: false,
+        status: 409,
+      })
+      const { queryClient, result } = renderReorderBookmarks()
+      const original = seed(queryClient)
+
+      result.current.mutate(ids)
+
+      await waitFor(() => {
+        expect(result.current.isError).toBe(true)
+      })
+      expect(queryClient.getQueryData(['bookmarks'])).toEqual(original)
     })
   })
 })
