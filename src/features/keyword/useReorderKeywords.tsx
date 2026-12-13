@@ -4,8 +4,10 @@ import { hc } from 'hono/client'
 import { AppType } from '../../../functions/api/[[route]]'
 import { ERROR_MESSAGE } from '../../../shared/constants/uiMessages'
 import { showErrorMessage } from '../../lib/notification'
+import { ListCache, sortByIds } from '../../lib/order'
 
 const client = hc<AppType>('/')
+const QUERY_KEY = ['keywords']
 
 export const useReorderKeywords = () => {
   const queryClient = useQueryClient()
@@ -23,14 +25,25 @@ export const useReorderKeywords = () => {
       // 204 No Content なのでレスポンスボディは読まずに終了
       return
     },
-    onError: (error) => {
+    onError: (error, _ids, previous) => {
       showErrorMessage(error.message)
-      // 💡 画面の並びが古い可能性があるので取り直す（Promise を返して完了を待つ）
-      return queryClient.invalidateQueries({ queryKey: ['keywords'] })
+      // 💡 失敗したので、並べ替える前の一覧に戻す（キャッシュが空なら何もしない）
+      queryClient.setQueryData<ListCache>(QUERY_KEY, previous?.list)
+      // 💡 サーバーの状態を取り直す（Promise を返して完了を待つ）
+      return queryClient.invalidateQueries({ queryKey: QUERY_KEY })
+    },
+    // 💡 楽観的更新: API の応答を待たず、画面の一覧を先に並べ替える
+    onMutate: async (ids: string[]) => {
+      await queryClient.cancelQueries({ queryKey: QUERY_KEY })
+      const list = queryClient.getQueryData<ListCache>(QUERY_KEY)
+      queryClient.setQueryData<ListCache>(QUERY_KEY, (old) =>
+        old ? { ...old, data: sortByIds(old.data, ids) } : old,
+      )
+      return { list }
     },
     onSuccess: () => {
       // 💡 Promise を返すと、一覧の取得が終わるまで isPending のままになる
-      return queryClient.invalidateQueries({ queryKey: ['keywords'] })
+      return queryClient.invalidateQueries({ queryKey: QUERY_KEY })
     },
   })
 }

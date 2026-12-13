@@ -37,6 +37,7 @@ export const UI_LABELS = {
     UNASSIGN: '解除',
     MOVE_UP: '上へ',
     MOVE_DOWN: '下へ',
+    DRAG: 'ドラッグで並び替え',
   },
   FIELDS: {
     TITLE: 'タイトル',

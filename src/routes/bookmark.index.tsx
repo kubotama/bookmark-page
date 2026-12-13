@@ -3,6 +3,8 @@ import { createFileRoute } from '@tanstack/react-router'
 import { UI_LABELS } from '../../shared/constants/uiMessages'
 import { ListItem } from '../components/ListItem'
 import { ReorderButtons } from '../components/ReorderButtons'
+import { SortableList } from '../components/SortableList'
+import { SortableListItem } from '../components/SortableListItem'
 import { useBookmarks } from '../features/bookmark/useBookmarks'
 import { useReorderBookmarks } from '../features/bookmark/useReorderBookmarks'
 import { moveItem } from '../lib/order'
@@ -39,27 +41,40 @@ function RouteComponent() {
       ) : (
         /* 4. 通常のデータ一覧表示 */
         <div className="w-full transition">
-          <div className="flex flex-col items-start">
-            {bookmarks.map((bookmark, index) => (
-              <ListItem
-                action={
-                  <ReorderButtons
-                    disabled={isPending}
-                    isFirst={index === 0}
-                    isLast={index === bookmarks.length - 1}
-                    label={bookmark.title}
-                    onMove={(offset) => handleMove(index, offset)}
-                  />
-                }
-                id={bookmark.id}
-                key={bookmark.id}
-                openHref={bookmark.url}
-                to={`/bookmark/${bookmark.id}`}
-              >
-                {bookmark.title}
-              </ListItem>
-            ))}
-          </div>
+          <SortableList ids={ids} onReorder={reorderBookmarks}>
+            <div className="flex flex-col items-start">
+              {bookmarks.map((bookmark, index) => (
+                <SortableListItem
+                  disabled={isPending}
+                  id={bookmark.id}
+                  key={bookmark.id}
+                  label={bookmark.title}
+                >
+                  {(dragHandle) => (
+                    <ListItem
+                      action={
+                        <div className="flex gap-2">
+                          <ReorderButtons
+                            disabled={isPending}
+                            isFirst={index === 0}
+                            isLast={index === bookmarks.length - 1}
+                            label={bookmark.title}
+                            onMove={(offset) => handleMove(index, offset)}
+                          />
+                          {dragHandle}
+                        </div>
+                      }
+                      id={bookmark.id}
+                      openHref={bookmark.url}
+                      to={`/bookmark/${bookmark.id}`}
+                    >
+                      {bookmark.title}
+                    </ListItem>
+                  )}
+                </SortableListItem>
+              ))}
+            </div>
+          </SortableList>
         </div>
       )}
     </div>

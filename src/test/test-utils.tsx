@@ -124,7 +124,7 @@ export const createTestQueryClient = () => {
   )
   const mockInvalidateQueries = vi.spyOn(queryClient, 'invalidateQueries')
 
-  return { mockInvalidateQueries, wrapper }
+  return { mockInvalidateQueries, queryClient, wrapper }
 }
 
 export const clickButton = async (user: UserEvent, label: string) => {

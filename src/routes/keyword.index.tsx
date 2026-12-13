@@ -3,6 +3,8 @@ import { createFileRoute } from '@tanstack/react-router'
 import { UI_LABELS } from '../../shared/constants/uiMessages'
 import { ListItem } from '../components/ListItem'
 import { ReorderButtons } from '../components/ReorderButtons'
+import { SortableList } from '../components/SortableList'
+import { SortableListItem } from '../components/SortableListItem'
 import { useKeywords } from '../features/keyword/useKeywords'
 import { useReorderKeywords } from '../features/keyword/useReorderKeywords'
 import { moveItem } from '../lib/order'
@@ -37,26 +39,39 @@ function RouteComponent() {
       ) : (
         /* 4. 通常のデータ一覧表示 */
         <div className="w-full transition">
-          <div className="flex flex-col items-start">
-            {keywords.map((keyword, index) => (
-              <ListItem
-                action={
-                  <ReorderButtons
-                    disabled={isPending}
-                    isFirst={index === 0}
-                    isLast={index === keywords.length - 1}
-                    label={keyword.name}
-                    onMove={(offset) => handleMove(index, offset)}
-                  />
-                }
-                id={keyword.id}
-                key={keyword.id}
-                to={`/keyword/${keyword.id}`}
-              >
-                {keyword.name}
-              </ListItem>
-            ))}
-          </div>
+          <SortableList ids={ids} onReorder={reorderKeywords}>
+            <div className="flex flex-col items-start">
+              {keywords.map((keyword, index) => (
+                <SortableListItem
+                  disabled={isPending}
+                  id={keyword.id}
+                  key={keyword.id}
+                  label={keyword.name}
+                >
+                  {(dragHandle) => (
+                    <ListItem
+                      action={
+                        <div className="flex gap-2">
+                          <ReorderButtons
+                            disabled={isPending}
+                            isFirst={index === 0}
+                            isLast={index === keywords.length - 1}
+                            label={keyword.name}
+                            onMove={(offset) => handleMove(index, offset)}
+                          />
+                          {dragHandle}
+                        </div>
+                      }
+                      id={keyword.id}
+                      to={`/keyword/${keyword.id}`}
+                    >
+                      {keyword.name}
+                    </ListItem>
+                  )}
+                </SortableListItem>
+              ))}
+            </div>
+          </SortableList>
         </div>
       )}
     </div>
