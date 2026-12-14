@@ -54,6 +54,24 @@ vi.mock('../keyword/useAddKeyword', () => ({
   useAddKeyword: () => ({ isPending: false, mutate: mockAddKeyword }),
 }))
 
+let mockIsAssignPending = false
+const mockAssignRelationMutate = vi.fn()
+vi.mock('../relations/useAssignRelation', () => ({
+  useAssignRelation: () => ({
+    isPending: mockIsAssignPending,
+    mutate: mockAssignRelationMutate,
+  }),
+}))
+
+let mockIsUnassignPending = false
+const mockUnassignRelationMutate = vi.fn()
+vi.mock('../relations/useUnassignRelation', () => ({
+  useUnassignRelation: () => ({
+    isPending: mockIsUnassignPending,
+    mutate: mockUnassignRelationMutate,
+  }),
+}))
+
 describe('BookmarkForm - キーワード表示', () => {
   const targetBookmark = TestBookmarkWithKeywords[0]
 

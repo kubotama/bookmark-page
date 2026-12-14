@@ -12,8 +12,11 @@ import { FormInput } from '../../../shared/components/FormInput'
 import { UI_LABELS, UI_MESSAGES } from '../../../shared/constants/uiMessages'
 import { ListItem } from '../../components/ListItem'
 import { isRegisteredKeyword } from '../../lib/keywords'
+import { sortByIds } from '../../lib/order'
 import { useAddKeyword } from '../keyword/useAddKeyword'
 import { useKeywords } from '../keyword/useKeywords'
+import { useAssignRelation } from '../relations/useAssignRelation'
+import { useUnassignRelation } from '../relations/useUnassignRelation'
 import { useDeleteBookmark } from './useDeleteBookmark'
 import { useUpdateBookmark } from './useUpdateBookmark'
 
@@ -30,6 +33,10 @@ export const BookmarkForm = ({ bookmark }: BookmarkFormProps) => {
   const { isPending: isUpdatePending, mutate: updateBookmark } =
     useUpdateBookmark()
   const { isPending: isAddKeywordPending, mutate: addKeyword } = useAddKeyword()
+  const { isPending: isAssignRelationPending, mutate: assignRelation } =
+    useAssignRelation()
+  const { isPending: isUnassignRelationPending, mutate: unassignRelation } =
+    useUnassignRelation()
 
   const isSubmitDisable = !BookmarkUrlSchema.safeParse(url).success
   const isDirty = bookmark.title !== title.trim() || bookmark.url !== url.trim()
@@ -46,6 +53,17 @@ export const BookmarkForm = ({ bookmark }: BookmarkFormProps) => {
       (keyword) => !bookmark.keywords.some((k) => k.id === keyword.id),
     )
   }, [bookmark, keywords])
+
+  // 💡 関連付け済みのキーワードも、全件の一覧と同じ並び順にそろえる
+  //    （bookmark.keywords は、サーバーが返す並び順が決まっていないため）
+  const assignedKeywords = useMemo(
+    () =>
+      sortByIds(
+        bookmark.keywords,
+        keywords.map((keyword) => keyword.id),
+      ),
+    [bookmark.keywords, keywords],
+  )
 
   const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -152,8 +170,24 @@ export const BookmarkForm = ({ bookmark }: BookmarkFormProps) => {
         <div className="border-2 border-slate-500 min-h-9 rounded">
           <div className="w-full transition">
             <div className="flex flex-col items-start">
-              {bookmark.keywords.map((keyword) => (
+              {assignedKeywords.map((keyword) => (
                 <ListItem
+                  action={
+                    <Button
+                      aria-label={`${keyword.name} ${UI_LABELS.ACTIONS.UNASSIGN}`}
+                      className="px-2 py-0.5 text-sm"
+                      disabled={isUnassignRelationPending}
+                      onClick={() =>
+                        unassignRelation({
+                          bookmark_id: bookmark.id,
+                          keyword_id: keyword.id,
+                        })
+                      }
+                      type="button"
+                    >
+                      {UI_LABELS.ACTIONS.UNASSIGN}
+                    </Button>
+                  }
                   id={keyword.id}
                   key={keyword.id}
                   to={`/keyword/${keyword.id}`}
@@ -173,6 +207,22 @@ export const BookmarkForm = ({ bookmark }: BookmarkFormProps) => {
             <div className="flex flex-col items-start">
               {unassignedKeywords.map((keyword) => (
                 <ListItem
+                  action={
+                    <Button
+                      aria-label={`${keyword.name} ${UI_LABELS.ACTIONS.ASSIGN}`}
+                      className="px-2 py-0.5 text-sm"
+                      disabled={isAssignRelationPending}
+                      onClick={() =>
+                        assignRelation({
+                          bookmark_id: bookmark.id,
+                          keyword_id: keyword.id,
+                        })
+                      }
+                      type="button"
+                    >
+                      {UI_LABELS.ACTIONS.ASSIGN}
+                    </Button>
+                  }
                   id={keyword.id}
                   key={keyword.id}
                   to={`/keyword/${keyword.id}`}
