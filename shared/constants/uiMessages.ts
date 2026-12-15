@@ -60,6 +60,7 @@ export const UI_LABELS = {
   NAVIGATION: {
     BOOKMARK: 'ブックマーク',
     KEYWORD: 'キーワード',
+    MAIN: 'メインメニュー',
   },
 } as const
 
