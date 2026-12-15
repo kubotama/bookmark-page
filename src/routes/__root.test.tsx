@@ -38,5 +38,12 @@ describe('Root Layout', () => {
 
     // ヘッダが表示されているか
     await expectText({ link: '/', text: UI_LABELS.HEADER.PAGE_HEADER })
+
+    // ヘッダが表示されているか
+    await expectText({ link: '/', text: UI_LABELS.HEADER.PAGE_HEADER })
+
+    // ブックマークとキーワードの一覧画面へのリンクが、ヘッダに表示されているか
+    await expectText({ link: '/bookmark', text: UI_LABELS.NAVIGATION.BOOKMARK })
+    await expectText({ link: '/keyword', text: UI_LABELS.NAVIGATION.KEYWORD })
   })
 })

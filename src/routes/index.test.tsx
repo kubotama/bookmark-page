@@ -1,10 +1,9 @@
 import { createRouter, RouterProvider } from '@tanstack/react-router'
-import { act, render } from '@testing-library/react'
-import { describe, it, vi } from 'vitest'
+import { act, render, screen, within } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
 
 import { UI_LABELS } from '../../shared/constants/uiMessages'
 import { routeTree } from '../routeTree.gen'
-import { expectText } from '../test/test-utils'
 
 window.scrollTo = vi.fn()
 
@@ -23,7 +22,14 @@ describe('Index Page', () => {
       await renderIndexPage()
     })
 
-    await expectText({ link: '/bookmark', text: UI_LABELS.NAVIGATION.BOOKMARK })
-    await expectText({ link: '/keyword', text: UI_LABELS.NAVIGATION.KEYWORD })
+    // 💡 ヘッダにも同じリンクがあるため、画面の本体（main）の中だけを調べる
+    const main = await screen.findByRole('main')
+
+    expect(
+      within(main).getByRole('link', { name: UI_LABELS.NAVIGATION.BOOKMARK }),
+    ).toHaveAttribute('href', '/bookmark')
+    expect(
+      within(main).getByRole('link', { name: UI_LABELS.NAVIGATION.KEYWORD }),
+    ).toHaveAttribute('href', '/keyword')
   })
 })
