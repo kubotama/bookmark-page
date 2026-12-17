@@ -9,6 +9,7 @@ import {
 import { KeywordWithBookmarkIds } from '../../../functions/schemas/keyword'
 import { Button } from '../../../shared/components/Button'
 import { FormInput } from '../../../shared/components/FormInput'
+import { Input } from '../../../shared/components/Input'
 import { UI_LABELS, UI_MESSAGES } from '../../../shared/constants/uiMessages'
 import { ListItem } from '../../components/ListItem'
 import { isRegisteredKeyword } from '../../lib/keywords'
@@ -148,9 +149,8 @@ export const BookmarkForm = ({ bookmark }: BookmarkFormProps) => {
 
       <div className="mt-4 text-sm">{UI_LABELS.FIELDS.ADD_KEYWORD}</div>
       <div className="grid grid-cols-[1fr_max-content] items-center gap-3">
-        <input
+        <Input
           aria-label={UI_LABELS.FIELDS.ADD_KEYWORD}
-          className={`border border-slate-300 text-slate-700 bg-slate-200 rounded px-2 py-1`}
           onChange={(e) => setKeywordName(e.target.value)}
           value={keywordName}
         />
