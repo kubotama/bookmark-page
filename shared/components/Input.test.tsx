@@ -43,4 +43,12 @@ describe('Input', () => {
 
     expect(screen.getByRole('textbox', { name: '名前' })).toBeDisabled()
   })
+
+  it('readOnly のとき、読み取り専用の背景色の指定が付くこと', () => {
+    render(<Input aria-label="名前" readOnly />)
+
+    expect(screen.getByRole('textbox', { name: '名前' })).toHaveClass(
+      'read-only:bg-slate-500',
+    )
+  })
 })

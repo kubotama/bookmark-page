@@ -48,4 +48,12 @@ describe('FormInput', () => {
       'bg-white',
     )
   })
+
+  it('readOnly を指定すると、入力欄が読み取り専用になること', () => {
+    render(<FormInput label="リンクテキスト" readOnly />)
+
+    expect(
+      screen.getByRole('textbox', { name: 'リンクテキスト' }),
+    ).toHaveAttribute('readonly')
+  })
 })
