@@ -6,8 +6,14 @@ import { FormInput } from '../../shared/components/FormInput'
 import '../extension.css'
 import { MessageBarType } from '../../shared/components/MessageBar'
 import { UI_LABELS } from '../../shared/constants/uiMessages'
+import { cn } from '../../shared/lib/utils'
 import { useAddBookmark } from './hooks/useAddBookmark'
 import { useApiUrl } from './hooks/useApiUrl'
+
+const MESSAGE_CLASS_NAME = {
+  error: 'bg-red-50 border-red-200 text-red-700',
+  success: 'bg-green-50 border-green-200 text-green-700',
+} as const
 
 export function Popup() {
   const [loading, setLoading] = useState(false)
@@ -48,7 +54,6 @@ export function Popup() {
       <h1 className="text-slate-200 bg-slate-700 font-bold m-auto text-lg text-center p-2 mb-2">
         {UI_LABELS.HEADER.ADD_BOOKMARK}
       </h1>
-
       <form className="flex flex-col gap-2.5" onSubmit={handleSubmit}>
         <FormInput
           label={UI_LABELS.FIELDS.LINK_TEXT}
@@ -91,22 +96,18 @@ export function Popup() {
           </Button>
         </div>
       </form>
-
       {message && (
         <div
-          style={{
-            backgroundColor: message.type === 'success' ? '#f0fdf4' : '#fef2f2',
-            border: `1px solid ${message.type === 'success' ? '#bbf7d0' : '#fecaca'}`,
-            borderRadius: '4px',
-            color: message.type === 'success' ? '#16a34a' : '#dc2626',
-            fontSize: '13px',
-            marginTop: '12px',
-            padding: '8px',
-          }}
+          className={cn(
+            'mt-3 rounded border p-2 text-sm',
+            message.type === 'success'
+              ? MESSAGE_CLASS_NAME.success
+              : MESSAGE_CLASS_NAME.error,
+          )}
         >
           {message.text}
         </div>
-      )}
+      )}{' '}
     </div>
   )
 }

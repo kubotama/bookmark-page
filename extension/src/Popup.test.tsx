@@ -148,6 +148,11 @@ describe('Popup Component', () => {
         expect(screen.getByText(message.text)).toBeInTheDocument()
       })
 
+      // メッセージの種類に応じた色のクラスが付いていることを検証
+      expect(screen.getByText(message.text)).toHaveClass(
+        message.type === 'success' ? 'bg-green-50' : 'bg-red-50',
+      )
+
       // APIがどんな引数で呼ばれたかを検証
       if (expectedParam) expect(mockFn).toHaveBeenCalledWith(expectedParam)
       else expect(mockFn).toHaveBeenCalledWith()
