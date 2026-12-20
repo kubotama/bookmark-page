@@ -14,7 +14,8 @@ export const FormInput = ({
   ...props
 }: FormInputProps) => {
   // idが指定されていなければユニークなIDを自動生成して label と input を紐付ける
-  const inputId = id || useId()
+  const generatedId = useId()
+  const inputId = id || generatedId
 
   return (
     <>

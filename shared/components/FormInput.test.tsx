@@ -56,4 +56,19 @@ describe('FormInput', () => {
       screen.getByRole('textbox', { name: 'リンクテキスト' }),
     ).toHaveAttribute('readonly')
   })
+
+  it('id の指定が切り替わっても、生成された ID が変わらないこと', () => {
+    const { rerender } = render(<FormInput label="タイトル" />)
+    const generatedId = screen.getByRole('textbox', { name: 'タイトル' }).id
+    expect(generatedId).not.toBe('')
+
+    // id あり → id なし の順に切り替える
+    rerender(<FormInput id="title-input" label="タイトル" />)
+    rerender(<FormInput label="タイトル" />)
+
+    expect(screen.getByRole('textbox', { name: 'タイトル' })).toHaveAttribute(
+      'id',
+      generatedId,
+    )
+  })
 })
