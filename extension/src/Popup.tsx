@@ -10,9 +10,16 @@ import { cn } from '../../shared/lib/utils'
 import { useAddBookmark } from './hooks/useAddBookmark'
 import { useApiUrl } from './hooks/useApiUrl'
 
+// 💡 メッセージの種類ごとの、見た目と、画面を読み上げるツール用の role
 const MESSAGE_CLASS_NAME = {
-  error: 'bg-red-50 border-red-200 text-red-700',
-  success: 'bg-green-50 border-green-200 text-green-700',
+  error: {
+    className: 'bg-red-50 border-red-200 text-red-700',
+    role: 'alert',
+  },
+  success: {
+    className: 'bg-green-50 border-green-200 text-green-700',
+    role: 'status',
+  },
 } as const
 
 export function Popup() {
@@ -100,14 +107,13 @@ export function Popup() {
         <div
           className={cn(
             'mt-3 rounded border p-2 text-sm',
-            message.type === 'success'
-              ? MESSAGE_CLASS_NAME.success
-              : MESSAGE_CLASS_NAME.error,
+            MESSAGE_CLASS_NAME[message.type].className,
           )}
+          role={MESSAGE_CLASS_NAME[message.type].role}
         >
           {message.text}
         </div>
-      )}{' '}
+      )}
     </div>
   )
 }

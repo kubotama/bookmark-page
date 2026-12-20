@@ -153,6 +153,12 @@ describe('Popup Component', () => {
         message.type === 'success' ? 'bg-green-50' : 'bg-red-50',
       )
 
+      // 種類に応じた role が付いていること（画面を読み上げるツールのため）
+      expect(screen.getByText(message.text)).toHaveAttribute(
+        'role',
+        message.type === 'success' ? 'status' : 'alert',
+      )
+
       // APIがどんな引数で呼ばれたかを検証
       if (expectedParam) expect(mockFn).toHaveBeenCalledWith(expectedParam)
       else expect(mockFn).toHaveBeenCalledWith()

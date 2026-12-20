@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ZodError } from 'zod'
 
+import { type MessageBarType } from '../../../shared/components/MessageBar'
 import { UI_MESSAGES } from '../../../shared/constants/uiMessages'
 import { createErrorMessage } from '../../../shared/lib/utils'
 import { createClient } from '../lib/hono'
@@ -25,7 +26,7 @@ export const useAddBookmark = () => {
     }
   }, [])
 
-  const addBookmark = async (apiUrl: string) => {
+  const addBookmark = async (apiUrl: string): Promise<MessageBarType> => {
     try {
       const client = createClient({ apiUrl })
 
