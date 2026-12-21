@@ -10,7 +10,11 @@ import {
   ERROR_MESSAGE,
   UI_MESSAGES,
 } from '../../../shared/constants/uiMessages'
-import { createErrorMessage, validateUrl } from '../../../shared/lib/utils'
+import {
+  createErrorMessage,
+  createSuccessMessage,
+  validateUrl,
+} from '../../../shared/lib/utils'
 import { STORAGE_KEY } from '../../constants/storage'
 import { createClient } from '../lib/hono'
 
@@ -39,7 +43,7 @@ export const useApiUrl = () => {
         await globalThis.chrome.storage.local.set({
           [STORAGE_KEY.API_URL]: validApiUrl.data,
         })
-        return { text: UI_MESSAGES.API.SAVED_API_URL, type: 'success' }
+        return createSuccessMessage(UI_MESSAGES.API.SAVED_API_URL)
       }
       return createErrorMessage(UI_MESSAGES.API.FAILED_SAVE_API_URL)
     } catch (error) {
@@ -67,10 +71,9 @@ export const useApiUrl = () => {
         return createErrorMessage(UI_MESSAGES.AUTH.INVALID_RESPONSE)
       }
 
-      return {
-        text: UI_MESSAGES.BOOKMARKS.REGISTERED_BOOKMARKS(data.data.length),
-        type: 'success',
-      }
+      return createSuccessMessage(
+        UI_MESSAGES.BOOKMARKS.REGISTERED_BOOKMARKS(data.data.length),
+      )
     } catch (error) {
       let errorMessage: string = UI_MESSAGES.API.FAILED_CONNECT_SERVER
 

@@ -16,3 +16,8 @@ export const createErrorMessage = (text: string): MessageBarType => ({
   text,
   type: 'error',
 })
+
+export const createSuccessMessage = (text: string): MessageBarType => ({
+  text,
+  type: 'success',
+})

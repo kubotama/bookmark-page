@@ -3,7 +3,10 @@ import { ZodError } from 'zod'
 
 import { type MessageBarType } from '../../../shared/components/MessageBar'
 import { UI_MESSAGES } from '../../../shared/constants/uiMessages'
-import { createErrorMessage } from '../../../shared/lib/utils'
+import {
+  createErrorMessage,
+  createSuccessMessage,
+} from '../../../shared/lib/utils'
 import { createClient } from '../lib/hono'
 
 export const useAddBookmark = () => {
@@ -37,10 +40,7 @@ export const useAddBookmark = () => {
       const data = await res.json()
 
       if (data.success) {
-        return {
-          text: UI_MESSAGES.BOOKMARKS.ADDED_BOOKMARK,
-          type: 'success',
-        }
+        return createSuccessMessage(UI_MESSAGES.BOOKMARKS.ADDED_BOOKMARK)
       } else {
         // バックエンド側で整えたバリデーションエラー等のメッセージを表示
         return createErrorMessage(
