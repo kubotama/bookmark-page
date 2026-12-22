@@ -47,7 +47,8 @@ export const BookmarkForm = ({ bookmark }: BookmarkFormProps) => {
   const isBackDisable = router.history.length < 2
 
   const { data } = useKeywords() // 💡 呼ぶだけ
-  const keywords = data?.data ?? []
+  // 💡 data が同じ間は、同じ配列を使う（useMemo の依存が、毎回変わらないようにする）
+  const keywords = useMemo(() => data?.data ?? [], [data])
 
   const unassignedKeywords = useMemo<KeywordWithBookmarkIds[]>(() => {
     return keywords.filter(
