@@ -1,12 +1,11 @@
-import { defineConfig } from 'vitest/config'
-import react from '@vitejs/plugin-react'
-import { resolve } from 'path'
-import { mkdirSync, writeFileSync, readFileSync } from 'fs'
 import tailwindcss from '@tailwindcss/vite' // 追加
+import react from '@vitejs/plugin-react'
+import { mkdirSync, readFileSync, writeFileSync } from 'fs'
+import { resolve } from 'path'
+import { defineConfig } from 'vitest/config'
 
 const copyManifest = () => {
   return {
-    name: 'copy-manifest',
     closeBundle() {
       try {
         mkdirSync(resolve(import.meta.dirname, 'extension/dist-extension'), {
@@ -27,24 +26,25 @@ const copyManifest = () => {
         console.error(`Manifest copy failed: ${e}`)
       }
     },
+    name: 'copy-manifest',
   }
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), copyManifest()],
-  root: resolve(import.meta.dirname, 'extension'), // 💡 ルートからの相対パスに指定
   build: {
-    outDir: resolve(import.meta.dirname, 'extension/dist-extension'), // 出力先
     emptyOutDir: true,
+    outDir: resolve(import.meta.dirname, 'extension/dist-extension'), // 出力先
     rollupOptions: {
       input: {
         popup: resolve(import.meta.dirname, 'extension/index.html'),
       },
     },
   },
+  plugins: [react(), tailwindcss(), copyManifest()],
+  root: resolve(import.meta.dirname, 'extension'), // 💡 ルートからの相対パスに指定
   test: {
-    globals: true,
     environment: 'jsdom',
+    globals: true,
     setupFiles: ['./src/test/setup.ts'],
   },
 })
