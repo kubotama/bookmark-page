@@ -2,10 +2,10 @@ import { UI_LABELS } from '../constants/uiMessages'
 import { FormInput } from './FormInput'
 
 interface BookmarkInputProps {
-  title: string
   setTitle: (value: React.SetStateAction<string>) => void
-  url: string
   setUrl: (value: React.SetStateAction<string>) => void
+  title: string
+  url: string
 }
 
 export const BookmarkInput = (bookmarkInputProps: BookmarkInputProps) => {

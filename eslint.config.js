@@ -17,10 +17,12 @@ export default [
   {
     // 解析対象にするファイル
     files: [
-      'src/**/*.{ts,tsx}',
-      'functions/**/*.{ts,tsx}',
-      'vite.config.ts',
       'extension/**/*.{ts,tsx}',
+      'functions/**/*.{ts,tsx}',
+      'shared/**/*.{ts,tsx}',
+      'src/**/*.{ts,tsx}',
+      'vite.config.ts',
+      'vite.config.extension.ts',
     ],
     languageOptions: {
       parser: tsParser,

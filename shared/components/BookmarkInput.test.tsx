@@ -1,11 +1,12 @@
 import { render } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { BookmarkInput } from './BookmarkInput'
+
 import { TestBookmarks } from '../../functions/test/fixtures'
 import { inputText } from '../../src/test/test-utils'
 import { UI_LABELS } from '../constants/uiMessages'
-import { screen } from '@testing-library/react'
+import { BookmarkInput } from './BookmarkInput'
 
 describe('BookmarkInput', () => {
   it('タイトルとurlの変更が反映されること', async () => {
@@ -15,10 +16,10 @@ describe('BookmarkInput', () => {
 
     render(
       <BookmarkInput
-        title={TestBookmarks[0].title}
-        url={TestBookmarks[0].url}
         setTitle={mockSetTitle}
         setUrl={mockSetUrl}
+        title={TestBookmarks[0].title}
+        url={TestBookmarks[0].url}
       />,
     )
     await inputText(user, UI_LABELS.FIELDS.TITLE, TestBookmarks[1].title)
