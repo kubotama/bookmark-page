@@ -54,6 +54,7 @@
     "concurrently": "^10.1.0",
     "eslint": "^10.17.0",
     "eslint-plugin-perfectionist": "^5.14.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "happy-dom": "21.0.4",
     "jsdom": "31.3.0",
     "prettier": "^3.10.3",

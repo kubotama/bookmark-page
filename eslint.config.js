@@ -1,6 +1,7 @@
 import tsPlugin from '@typescript-eslint/eslint-plugin'
 import tsParser from '@typescript-eslint/parser'
 import perfectionist from 'eslint-plugin-perfectionist'
+import reactHooks from 'eslint-plugin-react-hooks'
 
 export default [
   {
@@ -30,6 +31,7 @@ export default [
     },
     plugins: {
       '@typescript-eslint': tsPlugin,
+      'react-hooks': reactHooks,
     },
     rules: {
       // 開発を円滑にしつつ、最低限の品質を保つルール
@@ -39,6 +41,8 @@ export default [
         'warn',
         { argsIgnorePattern: '^_' },
       ], // _で始まる変数は未使用でも許容
+      'react-hooks/exhaustive-deps': 'warn',
+      'react-hooks/rules-of-hooks': 'error',
     },
   },
   perfectionist.configs['recommended-natural'],
