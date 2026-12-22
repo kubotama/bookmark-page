@@ -129,3 +129,6 @@ npx prettier --check .
 - TypeScript は v6 に固定しています（`.github/dependabot.yml` の `ignore` で、メジャー更新を無視）。
 - ESLint 関連（`eslint*`、`@eslint*`、`typescript-eslint`）のメジャー更新も、無視しています。
 - 固定を外すときは、周辺ツール（typescript-eslint など）が対応していることを確認してから、`ignore` を外します。
+- hono は v4 に留めている（`.github/dependabot.yml` の `ignore` で、メジャー更新を無視）。
+  v5 で `hono/cloudflare-pages` が削除され、置き換えがないため。
+  Cloudflare Workers（静的アセット）への移行を検討するときに、あわせて外す。
